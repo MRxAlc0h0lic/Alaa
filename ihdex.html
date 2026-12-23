@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Alaa! 🎂✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --env-color: #f48fb1;
+            --env-flap: #f06292;
+            --env-pocket: #f8bbd0;
+            --env-shadow: rgba(240, 98, 146, 0.35);
+            --paper-bg: #fffdf9;
+            --text-dark: #4a3b42;
+            --accent-gold: #d4af37;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #fff0f5, #fce4ec, #f3e5f5);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Canvas for Confetti & Petals */
+        #celebration-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Top Banner */
+        .birthday-banner {
+            position: absolute;
+            top: 7%;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-20px) scale(0.9);
+            transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .birthday-banner.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .birthday-banner h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.6rem, 6vw, 4.2rem);
+            color: #d81b60;
+            text-shadow: 0 4px 15px rgba(216, 27, 96, 0.25);
+        }
+
+        .birthday-banner p {
+            font-size: 1rem;
+            color: #7b5e6b;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Envelope Wrapper */
+        .scene {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin-top: 60px;
+            perspective: 1000px;
+            z-index: 10;
+            transition: transform 0.6s ease;
+        }
+
+        @media (min-width: 480px) {
+            .scene {
+                width: 380px;
+                height: 250px;
+            }
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--env-color);
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 20px 45px var(--env-shadow);
+            cursor: pointer;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope:hover:not(.open) {
+            transform: translateY(-5px);
+        }
+
+        /* Top Flap */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--env-flap);
+            clip-path: polygon(0 0, 100% 0, 50% 56%);
+            transform-origin: top;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s;
+            z-index: 5;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Side & Bottom Pockets */
+        .pocket-left {
+            position: absolute;
+            inset: 0;
+            background: #f48fb1;
+            clip-path: polygon(0 0, 52% 52%, 0 100%);
+            z-index: 3;
+            border-radius: 0 0 0 14px;
+        }
+
+        .pocket-right {
+            position: absolute;
+            inset: 0;
+            background: #f06292;
+            clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+            z-index: 3;
+            border-radius: 0 0 14px 0;
+        }
+
+        .pocket-bottom {
+            position: absolute;
+            inset: 0;
+            background: var(--env-pocket);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            z-index: 4;
+            border-radius: 0 0 14px 14px;
+        }
+
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 56px;
+            height: 56px;
+            background: radial-gradient(circle at 30% 30%, #ffd54f, #d4af37, #aa820a);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: bold;
+            transition: all 0.5s ease;
+            animation: pulseSeal 2s infinite;
+        }
+
+        @keyframes pulseSeal {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.08); }
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.5);
+        }
+
+        /* Letter Card */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 88%;
+            background: var(--paper-bg);
+            border-radius: 10px;
+            padding: 22px 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.6s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #f3e5f5;
+            overflow: hidden;
+        }
+
+        /* Peek state when envelope opens */
+        .envelope.open .letter {
+            transform: translateY(-95px);
+            cursor: grab;
+        }
+
+        /* Full expanded reading state */
+        .letter.pulled {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            bottom: auto;
+            transform: translate(-50%, -50%) !important;
+            width: min(90vw, 440px);
+            height: auto;
+            min-height: 410px;
+            max-height: 82vh;
+            z-index: 80;
+            padding: 32px 28px;
+            box-shadow: 0 25px 60px rgba(136, 14, 79, 0.25);
+            border: 2px solid #f8bbd0;
+            cursor: default;
+            overflow-y: auto;
+        }
+
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #f48fb1;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .letter-header h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.9rem;
+            color: #c2185b;
+        }
+
+        .floral-badge {
+            font-size: 1.4rem;
+        }
+
+        .letter-body {
+            font-family: 'Playfair Display', serif;
+            font-size: 0.98rem;
+            line-height: 1.75;
+            color: var(--text-dark);
+            opacity: 0.35;
+            transition: opacity 0.6s ease;
+        }
+
+        .letter.pulled .letter-body {
+            opacity: 1;
+        }
+
+        .letter-body p {
+            margin-bottom: 12px;
+        }
+
+        .letter-footer {
+            margin-top: 16px;
+            text-align: right;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.45rem;
+            color: #ad1457;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.2s;
+        }
+
+        .letter.pulled .letter-footer {
+            opacity: 1;
+        }
+
+        /* Hint Prompt */
+        .hint-text {
+            margin-top: 32px;
+            font-size: 0.92rem;
+            color: #8e6c7a;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+            z-index: 20;
+        }
+
+        /* Floating Flowers Background */
+        .floating-flower {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp linear forwards;
+            opacity: 0.85;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            85% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Overlay dim when letter is pulled */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 20, 32, 0.35);
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 70;
+        }
+
+        .backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .close-btn {
+            display: none;
+            margin-top: 14px;
+            align-self: center;
+            background: linear-gradient(135deg, #f06292, #d81b60);
+            color: white;
+            border: none;
+            padding: 8px 22px;
+            border-radius: 20px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(216, 27, 96, 0.3);
+        }
+
+        .letter.pulled .close-btn {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="celebration-canvas"></canvas>
+    <div class="backdrop" id="backdrop"></div>
+
+    <!-- Top Birthday Banner -->
+    <div class="birthday-banner" id="banner">
+        <h1>Happy Birthday, Alaa! 🎉</h1>
+        <p>Wishing you a magical day</p>
+    </div>
+
+    <!-- Envelope Scene -->
+    <div class="scene" id="scene">
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="wax-seal" id="seal">A</div>
+            <div class="pocket-left"></div>
+            <div class="pocket-right"></div>
+            <div class="pocket-bottom"></div>
+
+            <!-- The Letter -->
+            <div class="letter" id="letter">
+                <div>
+                    <div class="letter-header">
+                        <h2>Dear Alaa Khaled,</h2>
+                        <span class="floral-badge">🌸✨</span>
+                    </div>
+                    <div class="letter-body">
+                        <p>Happy Birthday! Today is all about celebrating the wonderful, kind, and inspiring person you are.</p>
+                        <p>I wish for you a year filled with endless happiness, bright opportunities, good health, and every success your heart hopes for. May every step you take bring you closer to your biggest dreams.</p>
+                        <p>Keep shining, keep smiling, and never stop being amazing. Have the happiest birthday! 🎂💐</p>
+                    </div>
+                </div>
+                <div class="letter-footer">
+                    Warmest wishes,<br>
+                    Your Colleague & Friend ✨
+                </div>
+                <button class="close-btn" id="closeBtn">Put Back in Envelope</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint-text" id="hint">Tap or swipe up on the envelope to open ✨</div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const letter = document.getElementById('letter');
+        const banner = document.getElementById('banner');
+        const hint = document.getElementById('hint');
+        const backdrop = document.getElementById('backdrop');
+        const closeBtn = document.getElementById('closeBtn');
+
+        let isOpened = false;
+        let isPulled = false;
+        let touchStartY = 0;
+
+        // Open Envelope Function
+        function openEnvelope() {
+            if (!isOpened) {
+                isOpened = true;
+                envelope.classList.add('open');
+                banner.classList.add('show');
+                hint.textContent = "Now pull or tap the card to read your message 💌";
+                launchConfetti();
+                startFlowerShower();
+            }
+        }
+
+        // Pull Letter Function
+        function pullLetter() {
+            if (isOpened && !isPulled) {
+                isPulled = true;
+                letter.classList.add('pulled');
+                backdrop.classList.add('active');
+                hint.style.opacity = '0';
+                launchConfetti();
+            }
+        }
+
+        // Put Letter Back
+        function closeLetter(e) {
+            e.stopPropagation();
+            isPulled = false;
+            letter.classList.remove('pulled');
+            backdrop.classList.remove('active');
+            hint.style.opacity = '1';
+            hint.textContent = "Tap the card anytime to read again 🌸";
+        }
+
+        // Click Interactions
+        envelope.addEventListener('click', (e) => {
+            if (!isOpened) {
+                openEnvelope();
+            } else if (!isPulled) {
+                pullLetter();
+            }
+        });
+
+        letter.addEventListener('click', (e) => {
+            if (isOpened && !isPulled) {
+                e.stopPropagation();
+                pullLetter();
+            }
+        });
+
+        closeBtn.addEventListener('click', closeLetter);
+        backdrop.addEventListener('click', closeLetter);
+
+        // Touch Swipe Support (Swipe Up to Open & Pull Gradually)
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndY = e.changedTouches[0].clientY;
+            const diffY = touchStartY - touchEndY;
+
+            if (diffY > 35) { // Swiped Up
+                if (!isOpened) {
+                    openEnvelope();
+                } else if (!isPulled) {
+                    pullLetter();
+                }
+            }
+        }, { passive: true });
+
+        // Floating Flowers Generator
+        const flowerIcons = ['🌸', '🌺', '🌷', '🌹', '💐', '✨', '🦋'];
+        function startFlowerShower() {
+            setInterval(() => {
+                const flower = document.createElement('div');
+                flower.classList.add('floating-flower');
+                flower.textContent = flowerIcons[Math.floor(Math.random() * flowerIcons.length)];
+                flower.style.left = Math.random() * 100 + 'vw';
+                flower.style.animationDuration = (4 + Math.random() * 4) + 's';
+                flower.style.fontSize = (1.1 + Math.random() * 1.1) + 'rem';
+                document.body.appendChild(flower);
+
+                setTimeout(() => flower.remove(), 8000);
+            }, 450);
+        }
+
+        // Confetti Celebration Canvas
+        const canvas = document.getElementById('celebration-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const colors = ['#f06292', '#ba68c8', '#ffd54f', '#4dd0e1', '#ff8a65', '#81c784', '#e91e63'];
+
+        function launchConfetti() {
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 20,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.85) * 16,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35; // gravity
+                p.vx *= 0.98;
+                p.rotation += p.vRot;
+                p.alpha -= 0.008;
+
+                if (p.alpha <= 0) {
+                    particles.splice(index, 1);
+                    return;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+        animateConfetti();
+    </script>
+</body>
+</html>
